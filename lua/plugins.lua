@@ -11,6 +11,7 @@ require 'kickstart.plugins.lspconfig'
 require 'kickstart.plugins.conform'
 require 'kickstart.plugins.blink-cmp'
 require 'kickstart.plugins.treesitter'
+require 'kickstart.plugins.indent_line'
 
 -- NOTE: You can add your own plugins, configuration, etc. in `lua/custom/plugins/*.lua`.
 --
@@ -22,7 +23,6 @@ require 'kickstart.plugins.treesitter'
 -- file and put their `vim.pack.add()` and `setup()` calls in the required order.
 --
 -- If separate modules need a specific order, require them explicitly instead:
-require 'custom.plugins.indent_line'
 require 'custom.plugins.flash'
 require 'custom.plugins.oil'
 require 'custom.plugins.render-markdown' -- after treesitter and mini
