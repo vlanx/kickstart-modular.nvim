@@ -5,7 +5,7 @@ return {
   {
     -- Main LSP Configuration
     'neovim/nvim-lspconfig',
-    ft = { 'bash', 'c', 'cpp', 'go', 'lua', 'python', 'sh', 'yaml', 'yaml.docker-compose', 'yaml.gitlab', 'yaml.helm-values', 'zsh' },
+    ft = { 'bash', 'c', 'cpp', 'go', 'lua', 'python', 'sh', 'yaml', 'yaml.ansible', 'yaml.docker-compose', 'yaml.gitlab', 'yaml.helm-values', 'zsh' },
     dependencies = {
       -- Automatically install LSPs and related tools to stdpath for Neovim
       -- Mason must be loaded before its dependents so we need to set it up here.
@@ -210,6 +210,10 @@ return {
           },
         },
         bashls = {},
+        -- Attaches only to the `yaml.ansible` filetype (see `lua/filetypes.lua`),
+        -- so it never overlaps with `yamlls` below. Runs `ansible-lint` itself;
+        -- Mason prepends its bin directory to `vim.env.PATH`, so it is found.
+        ansiblels = {},
         yamlls = {
           settings = {
             redhat = { telemetry = { enabled = false } },

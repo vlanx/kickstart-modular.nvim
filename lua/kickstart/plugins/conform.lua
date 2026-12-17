@@ -23,6 +23,7 @@ return {
           lua = true,
           python = true,
           yaml = true,
+          ['yaml.ansible'] = true,
         }
         if enabled_filetypes[vim.bo[bufnr].filetype] then
           return { timeout_ms = 500 }

@@ -87,7 +87,7 @@ end, { desc = 'Toggle Diagnostics' })
 -- Autocmd to enable line wrapping on markdown files
 
 vim.api.nvim_create_autocmd('FileType', {
-  pattern = 'markdown',
+  pattern = { 'markdown', 'tex' },
   callback = function()
     vim.opt_local.wrap = true
     vim.opt_local.linebreak = true
@@ -96,6 +96,24 @@ vim.api.nvim_create_autocmd('FileType', {
     vim.opt_local.spelllang = { 'en' }
   end,
 })
+
+-- Ansible files are plain `.yml`, so the path is the only thing that marks them.
+-- The filetype picks the language server: `ansiblels` attaches to `yaml.ansible`,
+-- `yamlls` to plain `yaml`. For files outside this layout: `:set ft=yaml.ansible`.
+vim.filetype.add {
+  pattern = {
+    ['.*/playbooks/.*%.ya?ml'] = 'yaml.ansible',
+    ['.*/tasks/.*%.ya?ml'] = 'yaml.ansible',
+    ['.*/handlers/.*%.ya?ml'] = 'yaml.ansible',
+    ['.*/meta/.*%.ya?ml'] = 'yaml.ansible',
+    ['.*/defaults/.*%.ya?ml'] = 'yaml.ansible',
+    ['.*/vars/.*%.ya?ml'] = 'yaml.ansible',
+    ['.*/group_vars/.*%.ya?ml'] = 'yaml.ansible',
+    ['.*/host_vars/.*%.ya?ml'] = 'yaml.ansible',
+    ['.*/site%.ya?ml'] = 'yaml.ansible',
+    ['.*/playbook%.ya?ml'] = 'yaml.ansible',
+  },
+}
 
 -- Remap for a slighly more ergonimic block navigation `]}` and `[{`
 vim.keymap.set({ 'v', 'n' }, '<leader>[', '[{', { desc = 'Jump to start of block' })
