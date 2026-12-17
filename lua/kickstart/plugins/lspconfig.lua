@@ -28,7 +28,7 @@ local function gh(repo) return 'https://github.com/' .. repo end
 
 -- Useful status updates for LSP.
 vim.pack.add { gh 'j-hui/fidget.nvim' }
-require('fidget').setup {}
+require('defer').later(function() require('fidget').setup {} end)
 
 --  This function gets run when an LSP attaches to a particular buffer.
 --    That is to say, every time a new file is opened that is associated with
@@ -218,13 +218,10 @@ vim.pack.add {
   gh 'WhoIsSethDaniel/mason-tool-installer.nvim',
 }
 
--- Automatically install LSPs and related tools to stdpath for Neovim
-require('mason').setup {}
-
--- Translates between nvim-lspconfig server names and mason.nvim package names (e.g. lua_ls <-> lua-language-server)
-require('mason-lspconfig').setup {
-  automatic_enable = false, -- Change this to true if you want to automatically enable servers that are installed manually (e.g. via :Mason / :MasonInstall)
-}
+-- Language servers only need Mason's `bin` folder on PATH to be found, so add it now
+-- (that is all `require('mason').setup()` does that matters at startup).
+-- Mason itself, and the install checks below, run after the first screen is drawn.
+vim.env.PATH = vim.fs.joinpath(vim.fn.stdpath 'data', 'mason', 'bin') .. (vim.fn.has 'win32' == 1 and ';' or ':') .. vim.env.PATH
 
 -- Ensure the servers and tools above are installed
 --
@@ -239,7 +236,19 @@ vim.list_extend(ensure_installed, {
   'shellcheck', -- `bashls` runs it to lint shell scripts
 })
 
-require('mason-tool-installer').setup { ensure_installed = ensure_installed }
+require('defer').later(function()
+  -- Automatically install LSPs and related tools to stdpath for Neovim
+  require('mason').setup {
+    PATH = 'skip', -- Already added above
+  }
+
+  -- Translates between nvim-lspconfig server names and mason.nvim package names (e.g. lua_ls <-> lua-language-server)
+  require('mason-lspconfig').setup {
+    automatic_enable = false, -- Change this to true if you want to automatically enable servers that are installed manually (e.g. via :Mason / :MasonInstall)
+  }
+
+  require('mason-tool-installer').setup { ensure_installed = ensure_installed }
+end)
 
 for name, server in pairs(servers) do
   vim.lsp.config(name, server)

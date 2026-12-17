@@ -1,10 +1,13 @@
 -- Jump anywhere on screen with a couple of keystrokes
 vim.pack.add { 'https://github.com/folke/flash.nvim' }
 
----@diagnostic disable-next-line: missing-fields
-require('flash').setup {
-  modes = { search = { enabled = false } },
-}
+-- Not needed for the first screen: set up right after it is drawn (see `lua/defer.lua`).
+require('defer').later(function()
+  ---@diagnostic disable-next-line: missing-fields
+  require('flash').setup {
+    modes = { search = { enabled = false } },
+  }
+end)
 
 vim.keymap.set({ 'n', 'x', 'o' }, 's', function() require('flash').jump() end, { desc = 'Flash' })
 vim.keymap.set({ 'n', 'x', 'o' }, 'S', function() require('flash').treesitter() end, { desc = 'Flash Treesitter' })

@@ -98,4 +98,12 @@ vim.o.spelllang = 'en_us'
 -- See `:help 'confirm'`
 vim.o.confirm = true
 
+-- Skip Neovim's built-in plugins you don't use, so they aren't loaded at startup.
+--  netrw: oil.nvim is the file explorer. gzip/tar/zip: editing inside archives.
+--  matchit: `%` across words like if/else/end and HTML tags (`%` on brackets still works).
+--  tutor: the `:Tutor` lessons.
+for _, name in ipairs { 'gzip', 'matchit', 'netrw', 'netrwPlugin', 'tarPlugin', 'nvim_zip_plugin', 'tutor_mode_plugin' } do
+  vim.g['loaded_' .. name] = 1
+end
+
 -- vim: ts=2 sts=2 sw=2 et
