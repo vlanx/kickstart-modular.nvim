@@ -26,7 +26,5 @@ require 'kickstart.plugins.indent_line'
 require 'custom.plugins.flash'
 require 'custom.plugins.oil'
 require 'custom.plugins.render-markdown' -- after treesitter and mini
--- require 'custom.plugins.hardtime'
--- require 'custom.plugins.lualine'
 
 -- vim: ts=2 sts=2 sw=2 et
