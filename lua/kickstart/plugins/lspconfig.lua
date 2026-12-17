@@ -1,25 +1,4 @@
--- LSP Plugins
----@module 'lazy'
----@type LazySpec
-return {
-  {
-    -- Main LSP Configuration
-    'neovim/nvim-lspconfig',
-    ft = { 'bash', 'c', 'cpp', 'go', 'lua', 'python', 'sh', 'yaml', 'yaml.ansible', 'yaml.docker-compose', 'yaml.gitlab', 'yaml.helm-values', 'zsh' },
-    dependencies = {
-      -- Automatically install LSPs and related tools to stdpath for Neovim
-      -- Mason must be loaded before its dependents so we need to set it up here.
-      -- NOTE: `opts = {}` is the same as calling `require('mason').setup({})`
-      {
-        'mason-org/mason.nvim',
-        ---@module 'mason.settings'
-        ---@type MasonSettings
-        ---@diagnostic disable-next-line: missing-fields
-        opts = {},
-      },
-      -- Maps LSP server names between nvim-lspconfig and Mason package names.
-      'mason-org/mason-lspconfig.nvim',
-      'WhoIsSethDaniel/mason-tool-installer.nvim',
+local function gh(repo) return 'https://github.com/' .. repo end
 
 -- [[ LSP Configuration ]]
 -- Brief aside: **What is LSP?**
@@ -109,117 +88,95 @@ vim.api.nvim_create_autocmd('LspAttach', {
       })
     end
 
-      -- Diagnostic Config
-      -- See :help vim.diagnostic.Opts
-      vim.diagnostic.config {
-        severity_sort = true,
-        float = { border = 'none', source = 'if_many' },
-        underline = { severity = vim.diagnostic.severity.ERROR },
-        -- signs = vim.g.have_nerd_font and {
-        --   text = {
-        --     [vim.diagnostic.severity.ERROR] = '󰅚 ',
-        --     [vim.diagnostic.severity.WARN] = '󰀪 ',
-        --     [vim.diagnostic.severity.INFO] = '󰋽 ',
-        --     [vim.diagnostic.severity.HINT] = '󰌶 ',
-        --   },
-        -- } or {},
-        signs = false,
-        virtual_text = {
-          source = 'if_many',
-          prefix = function(diagnostic)
-            local signs = {
-              ERROR = '󰅚 ',
-              WARN = '󰀪 ',
-              INFO = '󰋽 ',
-              HINT = '󰌶 ',
-            }
-            return signs[vim.diagnostic.severity[diagnostic.severity]]
-          end,
-          spacing = 2,
-          format = function(diagnostic)
-            local diagnostic_message = {
-              [vim.diagnostic.severity.ERROR] = diagnostic.message,
-              [vim.diagnostic.severity.WARN] = diagnostic.message,
-              [vim.diagnostic.severity.INFO] = diagnostic.message,
-              [vim.diagnostic.severity.HINT] = diagnostic.message,
-            }
-            return diagnostic_message[diagnostic.severity]
-          end,
-        },
-      }
+    -- The following code creates a keymap to toggle inlay hints in your
+    -- code, if the language server you are using supports them
+    --
+    -- This may be unwanted, since they displace some of your code
+    if client and client:supports_method('textDocument/inlayHint', event.buf) then
+      map('<leader>th', function() vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled { bufnr = event.buf }) end, '[T]oggle Inlay [H]ints')
+    end
+  end,
+})
 
-      -- LSP servers and clients are able to communicate to each other what features they support.
-      --  By default, Neovim doesn't support everything that is in the LSP specification.
-      --  When you add blink.cmp, luasnip, etc. Neovim now has *more* capabilities.
-      --  So, we create new capabilities with blink.cmp, and then broadcast that to the servers.
-      local capabilities = require('blink.cmp').get_lsp_capabilities()
+-- Diagnostic display overrides (merged on top of the base config in `lua/keymaps.lua`)
+--  See `:help vim.diagnostic.Opts`
+local diagnostic_signs = { ERROR = '󰅚 ', WARN = '󰀪 ', INFO = '󰋽 ', HINT = '󰌶 ' }
+vim.diagnostic.config {
+  float = { border = 'none', source = 'if_many' },
+  underline = { severity = vim.diagnostic.severity.ERROR },
+  signs = false,
+  virtual_text = {
+    source = 'if_many',
+    spacing = 2,
+    prefix = function(diagnostic) return diagnostic_signs[vim.diagnostic.severity[diagnostic.severity]] end,
+  },
+}
 
-      -- Enable the following language servers
-      --  Feel free to add/remove any LSPs that you want here. They will automatically be installed.
-      --  See `:help lsp-config` for information about keys and how to configure
-      ---@type table<string, vim.lsp.Config>
-      local servers = {
-        -- ... etc. See `:help lspconfig-all` for a list of all the pre-configured LSPs
-        --
-        -- Some languages (like typescript) have entire language plugins that can be useful:
-        --    https://github.com/pmizio/typescript-tools.nvim
-        --
-        -- But for many setups, the LSP (`tsserver`) will work just fine
-        -- tsserver = {},
-        gopls = {
-          settings = {
-            gopls = {
-              usePlaceholders = true,
-              staticcheck = true,
-              hints = {
-                compositeLiteralFields = true,
-                compositeLiteralTypes = true,
-                functionTypeParameters = true,
-                parameterNames = true,
-              },
-            },
+-- Enable the following language servers
+--  Feel free to add/remove any LSPs that you want here. They will automatically be installed.
+--  See `:help lsp-config` for information about keys and how to configure
+---@type table<string, vim.lsp.Config>
+local servers = {
+  gopls = {
+    settings = {
+      gopls = {
+        usePlaceholders = true,
+        staticcheck = true,
+        hints = {
+          compositeLiteralFields = true,
+          compositeLiteralTypes = true,
+          functionTypeParameters = true,
+          parameterNames = true,
+        },
+      },
+    },
+  },
+  clangd = {},
+  ruff = {
+    on_attach = function(client)
+      -- Pyright provides better Python hover information; Ruff handles linting/code actions.
+      client.server_capabilities.hoverProvider = false
+    end,
+  },
+  pyright = {
+    settings = {
+      python = {
+        analysis = {
+          diagnosticSeverityOverrides = {
+            reportDuplicateImport = 'none',
+            reportUnusedImport = 'none',
+            reportUnusedVariable = 'none',
           },
         },
-        clangd = {},
-        ruff = {
-          on_attach = function(client)
-            -- Pyright provides better Python hover information; Ruff handles linting/code actions.
-            client.server_capabilities.hoverProvider = false
-          end,
-        },
-        pyright = {
-          settings = {
-            python = {
-              analysis = {
-                diagnosticSeverityOverrides = {
-                  reportDuplicateImport = 'none',
-                  reportUnusedImport = 'none',
-                  reportUnusedVariable = 'none',
-                },
-              },
-            },
-          },
-        },
-        bashls = {},
-        -- Attaches only to the `yaml.ansible` filetype (see `lua/filetypes.lua`),
-        -- so it never overlaps with `yamlls` below. Runs `ansible-lint` itself;
-        -- Mason prepends its bin directory to `vim.env.PATH`, so it is found.
-        ansiblels = {},
-        yamlls = {
-          settings = {
-            redhat = { telemetry = { enabled = false } },
-            yaml = {
-              validate = true,
-              completion = true,
-              hover = true,
-              format = { enable = true },
-              schemaStore = { enable = true },
-            },
-          },
-        },
-        lua_ls = {
-          on_init = function(client)
-            client.server_capabilities.documentFormattingProvider = false -- Disable formatting (formatting is done by stylua)
+      },
+    },
+  },
+  bashls = {},
+  -- Attaches only to the `yaml.ansible` filetype (see `vim.filetype.add` in `lua/keymaps.lua`),
+  -- so it never overlaps with `yamlls` below. Runs `ansible-lint` itself;
+  -- Mason prepends its bin directory to `vim.env.PATH`, so it is found.
+  ansiblels = {},
+  yamlls = {
+    settings = {
+      redhat = { telemetry = { enabled = false } },
+      yaml = {
+        validate = true,
+        completion = true,
+        hover = true,
+        format = { enable = true },
+        schemaStore = { enable = true },
+      },
+    },
+  },
+  -- tsc = {},
+  --
+  -- Some languages (like rust) have entire language plugins that can be useful:
+  --    https://github.com/mrcjkb/rustaceanvim
+  --
+  -- But for many setups, the LSP (`rust_analyzer`) will work just fine
+  -- rust_analyzer = {},
+
+  stylua = {}, -- Used to format Lua code
 
   -- Special Lua Config, as recommended by neovim help docs
   lua_ls = {

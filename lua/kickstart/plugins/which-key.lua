@@ -1,51 +1,32 @@
 local function gh(repo) return 'https://github.com/' .. repo end
 
----@module 'lazy'
----@type LazySpec
-return {
-  { -- Useful plugin to show you pending keybinds.
-    'folke/which-key.nvim',
-    event = 'VeryLazy',
-    ---@module 'which-key'
-    ---@type wk.Opts
-    ---@diagnostic disable-next-line: missing-fields
-    opts = {
-      win = {
-        -- don't allow the popup to overlap with the cursor
-        no_overlap = true,
-        -- width = 1,
-        -- height = { min = 4, max = 25 },
-        -- col = 0,
-        -- row = math.huge,
-        border = 'single',
-        padding = { 1, 2 }, -- extra window padding [top/bottom, right/left]
-        title = true,
-        title_pos = 'center',
-        zindex = 1000,
-        -- Additional vim.wo and vim.bo options
-        bo = {},
-        wo = {
-          -- winblend = 10, -- value between 0-100 0 for fully opaque and 100 for fully transparent
-        },
-      },
-      -- delay between pressing a key and opening which-key (milliseconds)
-      delay = 0,
-      icons = { mappings = vim.g.have_nerd_font },
-
-      -- Document existing key chains
-      spec = {
-        { '<leader>s', group = '[S]earch', mode = { 'n', 'v' } },
-        { '<leader>t', group = '[T]oggle' },
-        { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } }, -- Enable gitsigns recommended keymaps first
-        { 'gr', group = 'LSP Actions', mode = { 'n' } },
-      },
-      plugins = {
-        spelling = {
-          enabled = true,
-          suggestions = 20,
-        },
-      },
+-- Useful plugin to show you pending keybinds.
+vim.pack.add { gh 'folke/which-key.nvim' }
+require('which-key').setup {
+  win = {
+    -- Don't allow the popup to overlap with the cursor
+    no_overlap = true,
+    border = 'single',
+    padding = { 1, 2 }, -- extra window padding [top/bottom, right/left]
+    title = true,
+    title_pos = 'center',
+    zindex = 1000,
+  },
+  plugins = {
+    spelling = {
+      enabled = true,
+      suggestions = 20,
     },
+  },
+  -- Delay between pressing a key and opening which-key (milliseconds)
+  delay = 0,
+  icons = { mappings = vim.g.have_nerd_font },
+  -- Document existing key chains
+  spec = {
+    { '<leader>s', group = '[S]earch', mode = { 'n', 'v' } },
+    { '<leader>t', group = '[T]oggle' },
+    { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } }, -- Enable gitsigns recommended keymaps first
+    { 'gr', group = 'LSP Actions', mode = { 'n' } },
   },
 }
 
