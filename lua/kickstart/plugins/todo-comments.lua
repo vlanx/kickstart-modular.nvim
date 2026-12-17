@@ -1,3 +1,5 @@
+local function gh(repo) return 'https://github.com/' .. repo end
+
 -- Highlight todo, notes, etc in comments
 ---@module 'lazy'
 ---@type LazySpec
